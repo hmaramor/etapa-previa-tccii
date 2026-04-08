@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etapa Prévia – Validação de Estímulos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #f7f4ef;
+    --surface: #ffffff;
+    --text: #1a1714;
+    --text-muted: #6b6560;
+    --border: #ddd8d0;
+    --accent: #1e3a5f;
+    --accent-light: #e6ecf4;
+    --joy: #e8a020;
+    --sadness: #4a6fa5;
+    --fear: #7b4a8f;
+    --anger: #c0392b;
+    --disgust: #5a7a3a;
+    --neutral: #7a7570;
+    --joy-light: #fdf3e0;
+    --sadness-light: #eaf0f9;
+    --fear-light: #f4edf8;
+    --anger-light: #faeaea;
+    --disgust-light: #eef4e8;
+    --neutral-light: #f0efee;
+    --radius: 10px;
+    --shadow: 0 2px 20px rgba(0,0,0,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── SCREEN MANAGEMENT ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── WELCOME SCREEN ── */
+  #screen-welcome {
+    min-height: 100vh;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  #screen-welcome.active { display: flex; }
+
+  .welcome-card {
+    background: var(--surface);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    max-width: 680px;
+    width: 100%;
+    padding: 56px 52px;
+    border: 1px solid var(--border);
+  }
+
+  .welcome-card .label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .welcome-card h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+    margin-bottom: 28px;
+  }
+
+  .welcome-card h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .welcome-card p {
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    font-size: 15px;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 28px 0;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .info-item {
+    background: var(--bg);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+  }
+
+  .info-item .info-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .info-item .info-value {
+    font-weight: 500;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  .emotion-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .emotion-pill {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1.5px solid;
+  }
+
+  .emotion-pill.joy { background: var(--joy-light); color: var(--joy); border-color: var(--joy); }
+  .emotion-pill.sadness { background: var(--sadness-light); color: var(--sadness); border-color: var(--sadness); }
+  .emotion-pill.fear { background: var(--fear-light); color: var(--fear); border-color: var(--fear); }
+  .emotion-pill.anger { background: var(--anger-light); color: var(--anger); border-color: var(--anger); }
+  .emotion-pill.disgust { background: var(--disgust-light); color: var(--disgust); border-color: var(--disgust); }
+  .emotion-pill.neutral { background: var(--neutral-light); color: var(--neutral); border-color: var(--neutral); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 14px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .btn-secondary:hover { border-color: var(--text-muted); color: var(--text); }
+
+  /* ── EXPERIMENT SCREEN ── */
+  #screen-experiment {
+    min-height: 100vh;
+    display: none;
+    flex-direction: column;
+  }
+  #screen-experiment.active { display: flex; }
+
+  .exp-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .exp-header .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--accent);
+  }
+
+  .progress-container {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .progress-bar-wrap {
+    width: 180px;
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .exp-body {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 20px 80px;
+  }
+
+  .exp-card {
+    background: var(--surface);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    max-width: 700px;
+    width: 100%;
+    padding: 52px 52px 44px;
+    border: 1px solid var(--border);
+    animation: fadeUp 0.3s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .item-counter {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .item-badge {
+    display: inline-block;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .instruction-line {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+
+  .proposition-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 36px;
+    padding: 28px 32px;
+    background: var(--bg);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+
+  .options-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .option-btn {
+    position: relative;
+    padding: 14px 10px;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .option-btn .emoji {
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .option-btn:hover {
+    border-color: var(--text-muted);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .option-btn.selected-joy {
+    border-color: var(--joy);
+    background: var(--joy-light);
+    color: var(--joy);
+    box-shadow: 0 0 0 3px rgba(232,160,32,0.15);
+  }
+  .option-btn.selected-sadness {
+    border-color: var(--sadness);
+    background: var(--sadness-light);
+    color: var(--sadness);
+    box-shadow: 0 0 0 3px rgba(74,111,165,0.15);
+  }
+  .option-btn.selected-fear {
+    border-color: var(--fear);
+    background: var(--fear-light);
+    color: var(--fear);
+    box-shadow: 0 0 0 3px rgba(123,74,143,0.15);
+  }
+  .option-btn.selected-anger {
+    border-color: var(--anger);
+    background: var(--anger-light);
+    color: var(--anger);
+    box-shadow: 0 0 0 3px rgba(192,57,43,0.15);
+  }
+  .option-btn.selected-disgust {
+    border-color: var(--disgust);
+    background: var(--disgust-light);
+    color: var(--disgust);
+    box-shadow: 0 0 0 3px rgba(90,122,58,0.15);
+  }
+  .option-btn.selected-neutral {
+    border-color: var(--neutral);
+    background: var(--neutral-light);
+    color: var(--neutral);
+    box-shadow: 0 0 0 3px rgba(122,117,112,0.15);
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .validation-msg {
+    font-size: 12px;
+    color: var(--anger);
+    display: none;
+    margin-top: -20px;
+    margin-bottom: 16px;
+  }
+
+  .validation-msg.visible { display: block; }
+
+  /* ── RESULTS SCREEN ── */
+  #screen-results {
+    min-height: 100vh;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 20px;
+    background: var(--bg);
+  }
+  #screen-results.active { display: flex; }
+
+  .results-header {
+    text-align: center;
+    margin-bottom: 48px;
+    max-width: 620px;
+  }
+
+  .results-header .label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .results-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    margin-bottom: 12px;
+  }
+
+  .results-header p {
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 800px;
+    width: 100%;
+    margin-bottom: 40px;
+  }
+
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    text-align: center;
+  }
+
+  .summary-card .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .summary-card .desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .results-table-wrap {
+    max-width: 800px;
+    width: 100%;
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .results-table-header {
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    grid-template-columns: 60px 1fr 140px;
+    padding: 12px 20px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .results-row {
+    display: grid;
+    grid-template-columns: 60px 1fr 140px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    font-size: 13px;
+    transition: background 0.1s;
+  }
+
+  .results-row:hover { background: var(--bg); }
+  .results-row:last-child { border-bottom: none; }
+
+  .results-row .code {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .results-row .prop-text {
+    color: var(--text);
+    padding-right: 16px;
+    line-height: 1.4;
+  }
+
+  .emotion-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .emotion-tag.joy { background: var(--joy-light); color: var(--joy); }
+  .emotion-tag.sadness { background: var(--sadness-light); color: var(--sadness); }
+  .emotion-tag.fear { background: var(--fear-light); color: var(--fear); }
+  .emotion-tag.anger { background: var(--anger-light); color: var(--anger); }
+  .emotion-tag.disgust { background: var(--disgust-light); color: var(--disgust); }
+  .emotion-tag.neutral { background: var(--neutral-light); color: var(--neutral); }
+
+  .action-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .welcome-card { padding: 36px 28px; }
+    .exp-card { padding: 32px 24px 28px; }
+    .options-grid { grid-template-columns: repeat(2, 1fr); }
+    .info-grid { grid-template-columns: 1fr; }
+    .summary-cards { grid-template-columns: 1fr; }
+    .results-table-header { grid-template-columns: 50px 1fr 120px; }
+    .results-row { grid-template-columns: 50px 1fr 120px; }
+    .proposition-text { font-size: 1.1rem; padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     TELA 1: BOAS-VINDAS
+════════════════════════════════════ -->
+<div id="screen-welcome" class="screen active">
+  <div class="welcome-card">
+    <div class="label">Universidade Federal de Uberlândia · Instituto de Psicologia</div>
+    <h1><em>Análise de proposições</em> <span style="font-style:normal; color: var(--text); font-weight:600;">para pesquisa em Psicologia Cognitiva</span></h1>
+
+    <p>Olá! Seja bem-vindo(a)!</p>
+
+    <p>Você foi convidado(a) para participar da etapa prévia de um estudo sobre convicção conduzido pela discente <strong>Hellen Marinho Amorim</strong> e pelo docente orientador <strong>Prof. Dr. Paulo Roberto dos Santos Ferreira</strong>.</p>
+
+    <p>Seu papel como avaliador(a) independente é fundamental para garantir a qualidade dos estímulos experimentais que serão utilizados na pesquisa principal.</p>
+
+    <p>A tarefa consiste em ler proposições declarativas e indicar qual emoção cada uma evoca em você. Não há respostas certas ou erradas, estamos interessados apenas na sua reação imediata.</p>
+
+    <p>Cada proposição será apresentada uma única vez e não poderá ser revisada posteriormente. Por isso, registre sua primeira impressão assim que fizer a leitura.</p>
+
+    <p>Por gentileza, realize a tarefa com atenção, em um ambiente tranquilo e com tempo suficiente para respondê-la.</p>
+
+    <hr class="divider">
+
+    <div class="info-grid">
+      <div class="info-item">
+        <div class="info-label">Número de itens</div>
+        <div class="info-value">80 proposições</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Tempo estimado</div>
+        <div class="info-value">15 a 20 minutos</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Tipo de tarefa</div>
+        <div class="info-value">Classificação emocional</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Participação</div>
+        <div class="info-value">Voluntária e anônima</div>
+      </div>
+    </div>
+
+    <p style="font-size:13px; color: var(--text-muted); margin-bottom: 20px;">Para cada proposição, você escolherá uma entre as seis opções abaixo:</p>
+
+    <div class="emotion-legend">
+      <span class="emotion-pill joy">😊 Alegria</span>
+      <span class="emotion-pill sadness">😢 Tristeza</span>
+      <span class="emotion-pill fear">😨 Medo</span>
+      <span class="emotion-pill anger">😠 Raiva</span>
+      <span class="emotion-pill disgust">🤢 Nojo</span>
+      <span class="emotion-pill neutral">😐 Nenhuma emoção</span>
+    </div>
+
+    <button class="btn-primary" onclick="startExperiment()">Iniciar avaliação →</button>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     TELA 2: EXPERIMENTO
+════════════════════════════════════ -->
+<div id="screen-experiment" class="screen">
+  <header class="exp-header">
+    <div class="logo">Etapa Prévia</div>
+    <div class="progress-container">
+      <span class="progress-label" id="progress-label">Item 1 de 80</span>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="exp-body">
+    <div class="exp-card" id="exp-card">
+      <div class="item-counter" id="item-counter">Item 1 de 80</div>
+      <p class="instruction-line">Leia a proposição abaixo e indique qual das emoções ela causa em você:</p>
+      <div class="proposition-text" id="proposition-text">Carregando...</div>
+
+      <div class="options-label">Selecione uma opção</div>
+      <div class="options-grid">
+        <button class="option-btn" id="opt-joy"     onclick="selectEmotion('joy')"">    <span class="emoji">😊</span>Alegria</button>
+        <button class="option-btn" id="opt-sadness" onclick="selectEmotion('sadness')"><span class="emoji">😢</span>Tristeza</button>
+        <button class="option-btn" id="opt-fear"    onclick="selectEmotion('fear')">   <span class="emoji">😨</span>Medo</button>
+        <button class="option-btn" id="opt-anger"   onclick="selectEmotion('anger')">  <span class="emoji">😠</span>Raiva</button>
+        <button class="option-btn" id="opt-disgust" onclick="selectEmotion('disgust')"><span class="emoji">🤢</span>Nojo</button>
+        <button class="option-btn" id="opt-neutral" onclick="selectEmotion('neutral')"><span class="emoji">😐</span>Nenhuma emoção</button>
+      </div>
+
+      <p class="validation-msg" id="validation-msg">⚠ Por favor, selecione uma opção antes de continuar.</p>
+
+      <div class="nav-row">
+        <div></div>
+        <button class="btn-primary" id="btn-next" onclick="nextItem()">Próximo →</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+
+<!-- ════════════════════════════════════
+     TELA 3: RESULTADOS
+════════════════════════════════════ -->
+<div id="screen-results" class="screen">
+  <div class="results-header">
+    <div class="label">Avaliação concluída</div>
+    <h2>Obrigado pela sua participação!</h2>
+    <p>Abaixo você encontra um resumo das suas respostas. Esses dados serão utilizados para selecionar as proposições com maior consistência avaliativa entre os demais avaliadores.</p>
+  </div>
+
+  <div class="summary-cards" id="summary-cards"></div>
+</div>
+
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════
+const PROPOSITIONS = [
+  // ALEGRIA (A1–A8)
+  { code: "A1", group: "Emocional", text: "Terapias assistidas por cães em hospitais infantis conseguem reduzir o tempo de internação das crianças em até 30%." },
+  { code: "A2", group: "Emocional", text: "Pacientes idosos que recebem visitas semanais de músicos voluntários apresentam uma resposta imunológica superior à média." },
+  { code: "A3", group: "Emocional", text: "O riso espontâneo compartilhado entre amigos libera compostos químicos que ajudam a regular a pressão arterial por várias horas." },
+  { code: "A4", group: "Emocional", text: "Uma nova tecnologia de purificação de água permitiu que famílias de comunidades áridas tivessem acesso à água potável pela primeira vez em suas vidas." },
+  { code: "A5", group: "Emocional", text: "Ouvir músicas associadas a memórias felizes pode melhorar o estado de ânimo de forma quase imediata." },
+  { code: "A6", group: "Emocional", text: "Bebês cujos pais reagem ativamente aos seus balbucios e sorrisos crescem com vocabulário mais rico e uma curiosidade pelo mundo visivelmente maior do que a de outras crianças." },
+  { code: "A7", group: "Emocional", text: "Pessoas que sentem propósito no que fazem adoecem menos, se recuperam mais rápido e relatam ser mais felizes do que aquelas que ganham mais, mas trabalham sem sentido." },
+  { code: "A8", group: "Emocional", text: "Crianças que crescem com pelo menos um vínculo afetivo estável tendem a desenvolver maior resiliência emocional na vida adulta." },
+  // TRISTEZA (T1–T8)
+  { code: "T1", group: "Emocional", text: "A cada ano, dezenas de espécies de plantas medicinais raras desaparecem das florestas tropicais antes mesmo de serem catalogadas pelos botânicos." },
+  { code: "T2", group: "Emocional", text: "Escolas, cinemas e mercados centenários demolidos para dar lugar a estacionamentos levam consigo as histórias de gerações que nunca mais poderão ser contadas." },
+  { code: "T3", group: "Emocional", text: "Crianças deslocadas por desastres naturais frequentemente desenvolvem apego intenso a objetos triviais como única forma de manter contato com a vida que tinham antes." },
+  { code: "T4", group: "Emocional", text: "Cartas escritas à mão e fotografias antigas de família são os itens mais frequentemente abandonados e esquecidos em depósitos públicos." },
+  { code: "T5", group: "Emocional", text: "Algumas espécies de primatas passam semanas em estado de letargia e recusam alimento após a perda de um filhote." },
+  { code: "T6", group: "Emocional", text: "Crianças que crescem em lares com privação de afeto contínua apresentam um desenvolvimento reduzido nas áreas do cérebro ligadas à empatia." },
+  { code: "T7", group: "Emocional", text: "Pesquisas demográficas indicam que a maioria das amizades formadas na primeira infância se dissolve completamente antes do início da vida adulta." },
+  { code: "T8", group: "Emocional", text: "Elefantes que sobrevivem à caça furtiva frequentemente apresentam comportamentos que biólogos classificam como análogos ao transtorno de estresse pós-traumático." },
+  // MEDO (M1–M8)
+  { code: "M1", group: "Emocional", text: "Estudos microbiológicos apontam que fungos microscópicos presentes no ar condicionado doméstico podem se instalar nos pulmões sem causar sintomas imediatos." },
+  { code: "M2", group: "Emocional", text: "Câmeras de segurança domésticas conectadas à rede Wi-Fi frequentemente apresentam brechas que permitem que invasores observem o interior das casas." },
+  { code: "M3", group: "Emocional", text: "Algumas espécies de animais peçonhentos estão se adaptando rapidamente a viver e a se reproduzir dentro de tubulações residenciais modernas." },
+  { code: "M4", group: "Emocional", text: "Falhas silenciosas em algoritmos de tráfego aéreo já causaram situações em que aviões comerciais passaram a poucos metros de distância no ar." },
+  { code: "M5", group: "Emocional", text: "Aplicativos comuns instalados em smartphones podem acessar o microfone e a câmera do aparelho em segundo plano sem que o usuário receba qualquer notificação visível." },
+  { code: "M6", group: "Emocional", text: "O degelo de regiões polares pode liberar microrganismos antigos perigosos que permaneceram isolados por milhares de anos." },
+  { code: "M7", group: "Emocional", text: "Uma nova mutação de bactérias comuns na pele humana demonstrou resistência total aos antibióticos disponíveis nas farmácias convencionais." },
+  { code: "M8", group: "Emocional", text: "A inalação contínua de microplásticos invisíveis presentes no ar urbano tem sido fortemente associada à formação de pequenos coágulos sanguíneos." },
+  // RAIVA (R1–R8)
+  { code: "R1", group: "Emocional", text: "Algumas faculdades privadas aumentam suas mensalidades acima da inflação anualmente enquanto reduzem a hora-aula paga aos professores." },
+  { code: "R2", group: "Emocional", text: "Plataformas de hospedagem online encobrem rotineiramente denúncias de câmeras escondidas em quartos para proteger a reputação dos imóveis mais alugados." },
+  { code: "R3", group: "Emocional", text: "Planos de saúde utilizam algoritmos programados para negar automaticamente exames preventivos caros, forçando os pacientes a entrarem com recursos demorados." },
+  { code: "R4", group: "Emocional", text: "Criadores comerciais de cães de raça submetem as fêmeas a ciclos contínuos de reprodução até o esgotamento físico completo, descartando-as assim que sua produtividade cai." },
+  { code: "R5", group: "Emocional", text: "Empresas de extração de madeira frequentemente pagam multas ambientais irrisórias que já estão calculadas previamente como parte de seus lucros operacionais." },
+  { code: "R6", group: "Emocional", text: "Processos judiciais que se arrastam por anos podem fazer com que criminosos cruéis deixem de ser punidos simplesmente porque o prazo legal se esgotou." },
+  { code: "R7", group: "Emocional", text: "Políticas de mobilidade urbana são frequentemente formuladas por gestores sem qualquer formação na área, cujas decisões ignoram evidências técnicas disponíveis há décadas." },
+  { code: "R8", group: "Emocional", text: "Supermercados descartam grandes quantidades de alimentos ainda próprios para consumo por não atenderem aos padrões estéticos exigidos para venda." },
+  // NOJO (N1–N8)
+  { code: "N1", group: "Emocional", text: "Análises laboratoriais revelaram que esponjas de cozinha acumulam mais bactérias causadoras de infecção intestinal do que o interior das lixeiras domésticas." },
+  { code: "N2", group: "Emocional", text: "A legislação da indústria alimentícia em vários países permite que enlatados de molho de tomate contenham uma quantidade específica de fragmentos de insetos." },
+  { code: "N3", group: "Emocional", text: "Os travesseiros que utilizamos diariamente podem dobrar de peso após alguns anos de uso devido ao acúmulo de ácaros mortos, suor e células de pele." },
+  { code: "N4", group: "Emocional", text: "Máquinas de gelo de restaurantes de fast-food raramente são desmontadas, acumulando colônias de fungos escuros que entram em contato direto com as bebidas." },
+  { code: "N5", group: "Emocional", text: "Escovas de dentes mantidas desprotegidas sobre a pia do banheiro frequentemente abrigam partículas invisíveis de coliformes fecais dispersas a cada descarga." },
+  { code: "N6", group: "Emocional", text: "Baratas domésticas podem atravessar ralos e superfícies contaminadas antes de circular por utensílios de cozinha durante a noite." },
+  { code: "N7", group: "Emocional", text: "Corrimãos de escadas rolantes em shoppings apresentam concentrações de bactérias fecais comparáveis às encontradas em banheiros públicos não higienizados." },
+  { code: "N8", group: "Emocional", text: "Piscinas compartilhadas podem conter quantidades mensuráveis de urina, suor e resto de pele que os sistemas de filtragem não eliminam completamente." },
+  // NEUTRAS (I1–I40)
+  { code: "I1",  group: "Neutra", text: "O papel sulfite comum é produzido a partir da celulose extraída de árvores de rápido crescimento, como o eucalipto e o pinus." },
+  { code: "I2",  group: "Neutra", text: "O código de barras dos produtos vendidos no comércio armazena informações numéricas lidas por meio da variação do reflexo de um feixe de luz." },
+  { code: "I3",  group: "Neutra", text: "Instrumentos musicais de corda, como violinos e violões de madeira, sofrem leves alterações de afinação conforme a variação da umidade do ar no ambiente." },
+  { code: "I4",  group: "Neutra", text: "A inclinação do eixo da Terra em relação ao plano de sua órbita é a principal responsável pelas mudanças das estações do ano." },
+  { code: "I5",  group: "Neutra", text: "O processo de classificação taxonômica dos insetos exige a análise de características morfológicas muito específicas, como a venação das asas e a estrutura das peças bucais." },
+  { code: "I6",  group: "Neutra", text: "Em diversas cidades, os semáforos são programados com intervalos de tempo que variam de acordo com o fluxo médio de veículos de cada horário." },
+  { code: "I7",  group: "Neutra", text: "Aprender uma segunda língua na idade adulta ativa regiões cerebrais distintas das utilizadas na língua materna, exigindo um esforço cognitivo maior de processamento." },
+  { code: "I8",  group: "Neutra", text: "Em danças de salão, a posição dos pés e o peso do corpo são redistribuídos em padrões fixos que variam conforme o ritmo e o compasso de cada estilo." },
+  { code: "I9",  group: "Neutra", text: "A temperatura ideal para a conservação de livros antigos em bibliotecas costuma girar em torno de 18 a 20 graus Celsius." },
+  { code: "I10", group: "Neutra", text: "Grande parte dos cabos de fibra óptica que conectam os continentes à internet mundial está instalada diretamente no fundo dos oceanos." },
+  { code: "I11", group: "Neutra", text: "A capacidade de afinar a voz ao cantar depende do controle muscular das cordas vocais, que pode ser treinado de forma progressiva por meio de exercícios específicos." },
+  { code: "I12", group: "Neutra", text: "A velocidade com que um filme é exibido em cinema é padronizada em 24 quadros por segundo, frequência que o sistema visual humano processa como movimento contínuo." },
+  { code: "I13", group: "Neutra", text: "A altitude de uma região afeta diretamente a pressão atmosférica, o que faz com que a água ferva a temperaturas ligeiramente menores em altas montanhas." },
+  { code: "I14", group: "Neutra", text: "O vapor de água presente na atmosfera é invisível a olho nu e só se torna visível quando se condensa em gotículas ao entrar em contato com superfícies ou com ar mais frio." },
+  { code: "I15", group: "Neutra", text: "Os biscoitos do tipo cream cracker são produzidos com uma massa de baixo teor de gordura que passa por um processo de laminação e fermentação antes de ser assada." },
+  { code: "I16", group: "Neutra", text: "O cinturão de asteroides localizado entre Marte e Júpiter é composto por milhões de fragmentos rochosos e metálicos que orbitam o Sol sem formar um planeta." },
+  { code: "I17", group: "Neutra", text: "Na arquitetura moderna, o uso de vidros duplos em janelas é uma técnica comum para melhorar o isolamento térmico e acústico dos edifícios." },
+  { code: "I18", group: "Neutra", text: "O sistema de numeração de calçados varia conforme o país: enquanto o Brasil utiliza uma escala baseada em centímetros, os Estados Unidos adotam as frações de polegada." },
+  { code: "I19", group: "Neutra", text: "Os aromas adicionados às velas geralmente são compostos por fragrâncias sintéticas dissolvidas em óleo mineral, liberadas gradualmente pelo calor da chama durante a combustão." },
+  { code: "I20", group: "Neutra", text: "Muitas tintas de parede modernas utilizam polímeros acrílicos à base de água para reduzir o odor forte e acelerar o tempo de secagem nos ambientes." },
+  { code: "I21", group: "Neutra", text: "A sola dos sapatos é fixada ao cabedal por meio de diferentes técnicas industriais, sendo a colagem com adesivo sintético e a costura as mais utilizadas na produção em larga escala." },
+  { code: "I22", group: "Neutra", text: "As calçadas urbanas são frequentemente construídas com uma leve inclinação em direção à rua para facilitar o escoamento da água da chuva e evitar o acúmulo de poças." },
+  { code: "I23", group: "Neutra", text: "O grafite utilizado no interior de lápis comuns é uma forma cristalina do elemento carbono que é misturada com argila para ganhar rigidez." },
+  { code: "I24", group: "Neutra", text: "A percepção das cores pelo olho humano depende de três tipos de células receptoras sensíveis a comprimentos de onda diferentes associados ao vermelho, ao verde e ao azul." },
+  { code: "I25", group: "Neutra", text: "O número pi representa a razão entre o comprimento de qualquer circunferência e seu diâmetro, sendo uma constante matemática com infinitas casas decimais não periódicas." },
+  { code: "I26", group: "Neutra", text: "O removedor de esmalte age dissolvendo os polímeros presentes na película colorida por meio de solventes orgânicos, sendo a acetona o mais comum deles." },
+  { code: "I27", group: "Neutra", text: "A cor branca reflete a maior parte da luz visível que incide sobre ela, absorvendo menos calor do sol do que as superfícies de cores escuras." },
+  { code: "I28", group: "Neutra", text: "A tinta invisível à base de compostos fluorescentes só se torna visível sob luz ultravioleta porque esses compostos absorvem a radiação e a reemitem em comprimentos de onda visíveis." },
+  { code: "I29", group: "Neutra", text: "Em livros técnicos e acadêmicos, a contagem de páginas frequentemente começa na folha de rosto, mas a numeração impressa só aparece a partir da primeira página do texto principal." },
+  { code: "I30", group: "Neutra", text: "Fontes tipográficas serifadas possuem pequenos traços decorativos nas extremidades das letras, enquanto as sem serifa apresentam traços uniformes e retos." },
+  { code: "I31", group: "Neutra", text: "A velocidade de propagação das ondas sonoras dentro da água é cerca de quatro vezes maior do que a sua velocidade de propagação através do ar." },
+  { code: "I32", group: "Neutra", text: "O papel-moeda utilizado atualmente na maioria dos países ocidentais é fabricado com uma mistura que contém fibra de algodão." },
+  { code: "I33", group: "Neutra", text: "As tintas de impressora a jato de tinta funcionam liberando gotículas microscópicas de tinta colorida sobre o papel por meio de pulsos elétricos ou térmicos controlados." },
+  { code: "I34", group: "Neutra", text: "Em projetos de paisagismo urbano, plantas de folhas largas são frequentemente escolhidas para ajudar a reter e reduzir a dispersão de poeira nas ruas." },
+  { code: "I35", group: "Neutra", text: "A rotação da Terra faz com que as grandes correntes oceânicas e os ventos sofram um desvio natural em suas trajetórias, fenômeno conhecido como Efeito Coriolis." },
+  { code: "I36", group: "Neutra", text: "A atmosfera de Urano é composta principalmente por hidrogênio e hélio, com traços de metano que absorvem a luz vermelha e conferem ao planeta sua coloração azul-esverdeada." },
+  { code: "I37", group: "Neutra", text: "Em alguns sistemas musicais, a oitava é dividida em mais de doze partes, gerando intervalos sem equivalente na escala ocidental convencional." },
+  { code: "I38", group: "Neutra", text: "O fêmur possui uma cabeça esférica recoberta por cartilagem que se encaixa no acetábulo da pelve, formando a articulação responsável pela mobilidade do quadril." },
+  { code: "I39", group: "Neutra", text: "O calendário gregoriano corrige uma imprecisão do calendário juliano anterior ao estabelecer que anos divisíveis por 100 só são bissextos se também forem divisíveis por 400." },
+  { code: "I40", group: "Neutra", text: "O sistema binário dos computadores representa toda informação por meio de apenas dois dígitos, zero e um, que correspondem a estados elétricos de ausência e presença de sinal." },
+];
+
+const EMOTION_META = {
+  joy:     { label: "Alegria",         emoji: "😊", cls: "joy" },
+  sadness: { label: "Tristeza",        emoji: "😢", cls: "sadness" },
+  fear:    { label: "Medo",            emoji: "😨", cls: "fear" },
+  anger:   { label: "Raiva",           emoji: "😠", cls: "anger" },
+  disgust: { label: "Nojo",            emoji: "🤢", cls: "disgust" },
+  neutral: { label: "Nenhuma emoção",  emoji: "😐", cls: "neutral" },
+};
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let shuffledPropositions = [];
+let currentIndex = 0;
+let responses = {}; // { code: emotion }
+
+// ═══════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════
+// EXPERIMENT FLOW
+// ═══════════════════════════════════════════════════
+function startExperiment() {
+  shuffledPropositions = shuffle(PROPOSITIONS);
+  currentIndex = 0;
+  responses = {};
+  showScreen('screen-experiment');
+  renderItem();
+}
+
+function renderItem() {
+  const prop = shuffledPropositions[currentIndex];
+  const total = shuffledPropositions.length;
+  const pct = Math.round((currentIndex / total) * 100);
+
+  document.getElementById('progress-label').textContent = `Item ${currentIndex + 1} de ${total}`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('item-counter').textContent = `Item ${currentIndex + 1} de ${total}`;
+  document.getElementById('proposition-text').textContent = prop.text;
+  document.getElementById('validation-msg').classList.remove('visible');
+
+  // reset button states
+  ['joy','sadness','fear','anger','disgust','neutral'].forEach(e => {
+    const btn = document.getElementById('opt-' + e);
+    btn.className = 'option-btn';
+  });
+
+  // next button label
+  document.getElementById('btn-next').textContent =
+    currentIndex === total - 1 ? 'Finalizar ✓' : 'Próximo →';
+
+  // animate card
+  const card = document.getElementById('exp-card');
+  card.style.animation = 'none';
+  requestAnimationFrame(() => { card.style.animation = 'fadeUp 0.3s ease'; });
+}
+
+function selectEmotion(emotion) {
+  const prop = shuffledPropositions[currentIndex];
+  responses[prop.code] = emotion;
+
+  // update UI
+  ['joy','sadness','fear','anger','disgust','neutral'].forEach(e => {
+    document.getElementById('opt-' + e).className = 'option-btn';
+  });
+  document.getElementById('opt-' + emotion).classList.add('selected-' + emotion);
+  document.getElementById('validation-msg').classList.remove('visible');
+}
+
+function nextItem() {
+  const prop = shuffledPropositions[currentIndex];
+  if (!responses[prop.code]) {
+    document.getElementById('validation-msg').classList.add('visible');
+    return;
+  }
+  if (currentIndex < shuffledPropositions.length - 1) {
+    currentIndex++;
+    renderItem();
+  } else {
+    showResults();
+  }
+}
+
+function prevItem() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderItem();
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════════
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwJhnXkvv9PlqlCYLpmHexyP3K3Rwb_en-Yb_jLYGmn-Zf2XmJIb5aZrKZBrlJGTqCa/exec";
+
+function showResults() {
+  showScreen('screen-results');
+
+  // tally
+  const counts = { joy:0, sadness:0, fear:0, anger:0, disgust:0, neutral:0 };
+  Object.values(responses).forEach(e => counts[e]++);
+
+  // summary cards
+  const sc = document.getElementById('summary-cards');
+  sc.innerHTML = `
+    <div class="summary-card"><div class="num">${shuffledPropositions.length}</div><div class="desc">Proposições avaliadas</div></div>
+    <div class="summary-card"><div class="num">${Object.values(responses).filter(v => v !== 'neutral').length}</div><div class="desc">Classificadas como emocionais</div></div>
+    <div class="summary-card"><div class="num">${counts.neutral}</div><div class="desc">Classificadas como neutras</div></div>
+  `;
+
+  // build payload
+  const now = new Date();
+  const dataHora = now.toLocaleString('pt-BR');
+  const id = now.getTime();
+
+  const payload = { ID_participante: id, Data_hora: dataHora };
+  PROPOSITIONS.forEach(p => {
+    payload[p.code] = responses[p.code] || "";
+  });
+
+  // send to Google Sheets
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+}
+</script>
+</body>
+</html>
